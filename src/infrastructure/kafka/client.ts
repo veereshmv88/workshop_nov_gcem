@@ -19,14 +19,18 @@ class KafkaInfrastructure {
       const isSsl = env.KAFKA_SSL === 'true' || isAiven;
 
       let ca: string[] | undefined;
-      const certPath = env.KAFKA_CA_CERT_PATH
-        ? path.isAbsolute(env.KAFKA_CA_CERT_PATH)
-          ? env.KAFKA_CA_CERT_PATH
-          : path.join(process.cwd(), env.KAFKA_CA_CERT_PATH)
-        : path.join(process.cwd(), 'certs', 'ca.pem');
+      if (env.KAFKA_CA_CERT) {
+        ca = [env.KAFKA_CA_CERT.replace(/\\n/g, '\n')];
+      } else {
+        const certPath = env.KAFKA_CA_CERT_PATH
+          ? path.isAbsolute(env.KAFKA_CA_CERT_PATH)
+            ? env.KAFKA_CA_CERT_PATH
+            : path.join(process.cwd(), env.KAFKA_CA_CERT_PATH)
+          : path.join(process.cwd(), 'certs', 'ca.pem');
 
-      if (fs.existsSync(certPath)) {
-        ca = [fs.readFileSync(certPath, 'utf-8')];
+        if (fs.existsSync(certPath)) {
+          ca = [fs.readFileSync(certPath, 'utf-8')];
+        }
       }
 
       const saslConfig: any =
