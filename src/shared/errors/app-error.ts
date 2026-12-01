@@ -62,6 +62,25 @@ export function handleApiError(error: unknown) {
     );
   }
 
+  const errObj = error as { name?: string; code?: string; message?: string };
+  const isDbConnectionError =
+    errObj?.name === 'PrismaClientInitializationError' ||
+    errObj?.code === 'P1001' ||
+    errObj?.code === 'P1002' ||
+    errObj?.code === 'P1017' ||
+    (typeof errObj?.message === 'string' && errObj.message.includes("Can't reach database server"));
+
+  if (isDbConnectionError) {
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          'Database service is temporarily unreachable or waking up. Please verify Aiven PostgreSQL is running and try again.',
+      },
+      { status: 503 }
+    );
+  }
+
   return NextResponse.json(
     {
       success: false,

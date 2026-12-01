@@ -101,7 +101,7 @@ class ValkeyService {
       const redisOptions: any = {
         maxRetriesPerRequest: 1,
         enableReadyCheck: true,
-        connectTimeout: 2000,
+        connectTimeout: 5000,
         retryStrategy: (times: number) => {
           if (times > 2) return null; // stop retrying to avoid spamming
           return Math.min(times * 100, 1000);
@@ -232,6 +232,10 @@ class ValkeyService {
     if (matchingKeys.length > 0) {
       await this.del(...matchingKeys);
     }
+  }
+
+  isUsingRealValkey(): boolean {
+    return this.isConnected;
   }
 }
 
